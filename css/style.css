@@ -18,13 +18,6 @@ canvas { display: block; }
 #home.leaving .home-text { opacity: 0; transition: opacity 0.8s ease; }
 #flash { z-index: 4; pointer-events: none; opacity: 0; background: #fff4f6; }
 
-#hud {
-  position: fixed; z-index: 3; left: max(18px, 4.5vw); bottom: max(16px, 2.6vh); pointer-events: none;
-  font: 400 clamp(10px, 1.5vmin, 13px)/1.6 var(--mono); color: #8a8a8a; letter-spacing: 0.02em;
-  transition: opacity 0.8s ease;
-}
-#hud-name { color: #c4c4c4; }
-#hud.hide { opacity: 0; }
 
 .home-text {
   position: absolute; left: 0; right: 0; top: max(7vh, env(safe-area-inset-top));

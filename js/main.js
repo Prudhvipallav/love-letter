@@ -27,7 +27,6 @@ $('glimpse-label').textContent = card.button;
 const homeEl = $('home');
 const flash = $('flash');
 const button = $('glimpse');
-const hud = $('hud');
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('stage'), antialias: false, powerPreference: 'high-performance' });
 const glyphs = new GlyphPass(renderer);
@@ -112,7 +111,6 @@ $('again').addEventListener('click', () => location.reload());
 function showMessage() {
   if (messageShown) return;
   messageShown = true;
-  hud.classList.add('hide');
   const msg = $('message');
   msg.classList.add(card.mode);
   $('eyebrow').textContent = card.mode === 'couple' ? `// for ${card.to}, with all my heart` : `// a letter for ${card.to}`;
@@ -131,8 +129,6 @@ function showMessage() {
   setTimeout(() => document.querySelector('.after').classList.add('in'), 900 + parts.length * 1300 + 600);
 }
 
-const pad = (n, w = 2) => String(Math.round(n)).padStart(w, '0');
-function setHud(line) { if (hud.dataset.line !== line) { hud.dataset.line = line; $('hud-stat').textContent = line; } }
 
 const FULL = (W, H) => [W / 2, H / 2, Math.hypot(W, H)];
 
@@ -147,8 +143,6 @@ function frame() {
     home.draw(ht);
     homeTex.refresh();
     glyphs.render({ ...homeTex, circle: FULL(W, H) }, null, dpr, clamp(ht / 1.8));
-    const th = home.swingState(ht).th;
-    setHud(`swing ${th >= 0 ? '+' : '-'}${Math.abs(th * 57.2958).toFixed(2).padStart(5, '0')}°   bouquets ${ht > DRONE + 1.6 ? 2 : ht > DRONE + 1.3 ? 1 : 0}`);
     return;
   }
   const s = now - tapAt;
@@ -170,7 +164,6 @@ function frame() {
       lotusTex.refresh();
       const k = ease.outCubic(span(ls, 0, LOTUS_OPEN));
       bsrc = { ...lotusTex, circle: [W / 2, H * 0.56, diag * 0.62 * k] };
-      setHud(`lotus bloom ${pad(100 * span(ls, 0.35, 4.7), 3)}%`);
     }
     if (!a) { a = bsrc; bsrc = null; }
     if (a) glyphs.render(a, bsrc, dpr);
@@ -203,7 +196,6 @@ function frame() {
   const enterFade = 1 - ease.outCubic(span(wt, 0, 1.6));
   flash.style.background = out.flash > 0 ? (card.mode === 'couple' ? '#fff8f2' : '#f8efe2') : '#fff0f5';
   flash.style.opacity = clamp(Math.max(enterFade, out.flash));
-  setHud(world.hudLine ? world.hudLine(wt) : '');
   if (end) {
     showMessage();
     flash.style.opacity = 1 - span(wt - worldDuration, 0, 1.2);
@@ -214,8 +206,6 @@ function loop() {
   if (!clock.manual) frame();
   requestAnimationFrame(loop);
 }
-
-$('hud-name').textContent = `for ${card.to.toLowerCase()}`;
 
 // hooks for recording previews frame by frame
 window.__love = {

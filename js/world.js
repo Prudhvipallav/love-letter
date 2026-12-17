@@ -613,22 +613,6 @@ export class World {
     return ease.inCubic(span(te, 7.6, 8.6));
   }
 
-  hudLine(t) {
-    const pct = (a, b) => String(Math.round(100 * span(t, a, b))).padStart(3, '0');
-    if (t < T.riseStart) return `lake ripple ${(t * 1.6).toFixed(2)}`;
-    if (t < T.bloomStart) return `rose rising ${pct(T.riseStart, T.riseEnd)}%`;
-    if (t < T.dissolve) return `rose bloom ${pct(T.bloomStart, T.bloomEnd)}%   petals 30`;
-    if (t < T.formEnd) return `heart forming ${pct(T.dissolve, T.formEnd)}%   points ${this.heart.n.toLocaleString('en')}`;
-    if (t < T.ending + 1) return `heart <3 64 bpm`;
-    const te = t - T.ending;
-    if (this.mode === 'couple') {
-      if (te < 5) return `heart open ${pct(T.ending + 1.2, T.ending + 3.4)}%`;
-      return `ring 18k gold   stone 1.00 ct   ior 2.42`;
-    }
-    if (te < 3.8) return `letter rising ${pct(T.ending + 1.4, T.ending + 3.8)}%`;
-    return `envelope open ${pct(T.ending + 3.8, T.ending + 5)}%`;
-  }
-
   dispose() {
     this.renderer.dispose();
   }
