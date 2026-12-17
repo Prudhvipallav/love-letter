@@ -13,6 +13,9 @@ WHAT (later): Added an opening drone shot that glides down onto a willow island,
 WHAT (evening): Merged and deployed the first version. Added a home page with every template and its own preview clip, a create page that ends in a short link like /l/x7k2p9, and a My links page that shows whether each link was opened, how often, and whether it was watched to the end.
 DETAIL (evening): The start button could not be clicked. The end-of-story message panel was fully transparent but still covered the screen, so it caught every tap. Earlier tests called the tap function directly, which is why they missed it; a real mouse click in a test browser found it.
 HOW (evening): Links and open counts live in Cloudflare Workers KV behind three small Pages Functions. The sender gets a secret key that stays in their browser, so only they can see stats or delete a link; no accounts. If the store is not set up, the page falls back to the old link that carries the whole letter.
-NEXT: Turn on the KV store in Cloudflare, test on real phones.
+WHAT (night): Dropped the link store and open tracking again at the owner's call. Links now carry the whole letter, compressed and scrambled, so names are not readable in the URL and nothing is saved anywhere. Made the subtitle on the first screen readable over the trees.
+HOW (night): Chose privacy and zero storage over open counts. The scramble is a salted keystream over deflated JSON; it hides names from a glance but is not encryption, and the README says so.
+DETAIL (night): A sample letter with a custom message and Hindi text came out as a 224 character link with no name visible in it.
+NEXT: Test on real phones.
 POST: maybe
 PRIVATE: The scene ideas came from pygame scripts in the owner's folder that carry other creators' handles; do not present those scripts as the owner's own work.

@@ -31,12 +31,15 @@ canvas { display: block; }
   transition: opacity 1.8s ease 6.2s, transform 2.2s cubic-bezier(.2,.7,.2,1) 6.2s, filter 1.8s ease 6.2s;
 }
 .home-text p {
-  margin: 0.6em 0 0; letter-spacing: 0.02em; font-family: var(--mono);
-  font-size: clamp(11px, 2vmin, 15px); color: var(--dim);
+  display: inline-block; margin: 0.7em 0 0; padding: 0.45em 1.1em; border-radius: 999px;
+  letter-spacing: 0.02em; font-family: var(--mono); font-size: clamp(12px, 2.1vmin, 16px); color: #fff3ec;
+  background: rgba(14, 6, 14, 0.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 0 0 1px rgba(255, 240, 235, 0.12);
   opacity: 0; transition: opacity 1.6s ease 7.2s;
 }
 #home.on .home-text h1 { opacity: 1; transform: none; filter: none; }
 #home.on .home-text p { opacity: 1; }
+.home-text p:empty { display: none; }
 
 #glimpse {
   position: absolute; left: 50%; bottom: max(7vh, calc(env(safe-area-inset-bottom) + 24px));
@@ -50,7 +53,6 @@ canvas { display: block; }
   transition: opacity 1.2s ease, transform 1.4s cubic-bezier(.2,.8,.2,1), background 0.3s ease;
 }
 #glimpse.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
-#glimpse[hidden] { display: none; }
 #glimpse:hover { background: rgba(255, 240, 235, 0.2); }
 #glimpse:focus-visible { outline: 2px solid #ffd6c8; outline-offset: 4px; }
 #glimpse svg { width: 18px; height: 18px; fill: #ff8fa8; filter: drop-shadow(0 0 6px rgba(255, 120, 150, 0.8)); animation: beat 1.6s ease-in-out infinite; }
