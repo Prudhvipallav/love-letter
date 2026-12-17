@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Something for you</title>
+  <meta name="description" content="Someone made this for you. Open it somewhere quiet.">
+  <meta name="theme-color" content="#120a16">
+  <meta property="og:title" content="Something for you">
+  <meta property="og:description" content="Someone made this for you. Open it somewhere quiet.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Great+Vibes&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body class="story">
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div id="home">
+    <header class="home-text">
+      <h1 id="title">For you</h1>
+      <p id="subtitle"></p>
+    </header>
+    <button id="glimpse" type="button">
+      <span class="glimpse-ring" aria-hidden="true"></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.2 4.4 2.6.8-1.4 2.3-2.6 4.4-2.6 3.6 0 5.7 3.7 4.2 7.2C19.5 16.4 12 21 12 21z"/></svg>
+      <span id="glimpse-label">a little glimpse of what comes next</span>
+    </button>
+  </div>
+  <div id="flash" aria-hidden="true"></div>
+  <main id="message" aria-live="polite" hidden>
+    <div class="paper">
+      <p class="eyebrow" id="eyebrow"></p>
+      <div id="message-body"></div>
+      <p class="signature" id="signature"></p>
+    </div>
+    <nav class="after">
+      <button type="button" id="again">watch again</button>
+      <a href="create.html" id="make">make one for someone</a>
+    </nav>
+  </main>
+  <a class="maker-link" href="create.html" id="maker-link">make your own</a>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
