@@ -1,0 +1,14 @@
+PROJECT: love-letter
+ONE-LINER: A website that turns a personal message into an animated scene, drawn entirely in code characters, and sends it as a single link.
+PUBLIC: no
+---
+
+## 2026-12-17
+WHAT: Built the first full version: a swing scene at sunset, a lotus transition, a rose rising from a lake that turns into a 3D heart, and two endings (a ring for partners, a letter for friends). Added a page where the sender picks a template, names and message and gets a shareable link.
+WHY: To let someone send a personal, cinematic message without an app, an account or a server.
+HOW: Every scene is drawn twice at low resolution, once as a picture and once as a map of what each pixel is (sky, water, leaf, rose). A shader then redraws the screen as monospace text, so the colour comes from the picture and the words come from the material. Chose to keep the message inside the link's hash instead of a database, so hosting is a static site and nothing personal is stored.
+DETAIL: The 3D scene renders at about two samples per character cell instead of full screen resolution, because the text grid only needs that much detail. Material maps are antialiased, so the shader reads several taps per cell and keeps the one that decodes to a clean material id, which stops wrong words appearing along edges.
+STUCK: The ring close-up blurs at low source resolution; the diamond needs a different camera distance to read as text.
+NEXT: Fix the ring close-up and lotus framing, record a preview video, deploy on Cloudflare Pages.
+POST: maybe
+PRIVATE: The scene ideas came from pygame scripts in the owner's folder that carry other creators' handles; do not present those scripts as the owner's own work.
