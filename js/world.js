@@ -513,7 +513,7 @@ export class World {
     const spinNow = heart.spin.rotation.y;
     heart.spin.rotation.y = lerp(spinNow, Math.ceil(spinNow / TAU) * TAU, settle);
     const out = ease.inOutCubic(span(te, 1.4, 3.8));
-    const shrink = ease.inOutCubic(span(te, 1.8, 3.8));
+    const shrink = ease.inOutCubic(span(te, 1.2, 2.6));
     heart.group.scale.multiplyScalar(1 - 0.55 * shrink);
     heart.setSolid(1 - shrink);
     heart.particleUniforms.spread.value = 0.8 * ease.outCubic(span(te, 1.8, 4.5));
@@ -521,9 +521,9 @@ export class World {
     heart.setGlow(0.3 + 1.2 * span(te, 0.8, 2.2) * (1 - shrink));
 
     env.group.visible = te > 1.3;
-    const s = lerp(0.12, 1, ease.outCubic(span(te, 1.4, 3.6)));
+    const s = lerp(0.1, 0.72, ease.outCubic(span(te, 1.4, 3.6)));
     env.group.scale.setScalar(s);
-    env.group.position.set(0, lerp(HEART_Y, HEART_Y + 0.05, out), lerp(0, 2.4, out));
+    env.group.position.set(0, lerp(HEART_Y, HEART_Y + 0.05, out), lerp(0, 1.3, out));
     env.group.rotation.set(lerp(-0.6, 0, out) + 0.03 * Math.sin(t * 1.4), lerp(1.2, 0, out), lerp(0.35, 0, out) + 0.02 * Math.sin(t));
     const flapK = ease.inOutCubic(span(te, 3.8, 5.0));
     env.flap.rotation.x = -Math.PI * 0.96 * flapK;
@@ -531,25 +531,25 @@ export class World {
     const slide = ease.inOutCubic(span(te, 4.8, 6.4));
     const come = ease.inOutCubic(span(te, 6.2, 8.0));
     env.letter.position.set(0, 0.78 * slide - 0.78 * come * 0.2, lerp(0, 0.03, slide) + come * 0.9);
-    env.letter.material.emissiveIntensity = 0.25 * come;
+    env.letter.material.emissiveIntensity = 0.2 + 0.3 * come;
     env.setOpacity(1 - span(te, 6.4, 7.6));
     this.warm.position.set(0, HEART_Y + 0.8, 3.6);
-    this.warm.intensity = 7 * span(te, 1.4, 3);
-    this.key.intensity = 26 + 10 * span(te, 2, 4);
+    this.warm.intensity = 14 * span(te, 1.4, 3);
+    this.key.intensity = 26 + 24 * span(te, 2, 4);
 
     const k = ease.inOutCubic(span(te, 1.4, 4.2));
     const letterWorld = new THREE.Vector3();
     env.letter.getWorldPosition(letterWorld);
-    pos.set(0, HEART_Y + 0.1 * k, lerp(6.4, 5.0, k));
+    pos.set(0, HEART_Y + 0.1 * k, lerp(6.4, 5.6, k));
     look.set(0, HEART_Y, 0).lerp(env.group.position, k);
     const close = ease.inOutCubic(span(te, 5.8, 8.4));
     if (close > 0) {
-      const dist = lerp(2.6, 0.55, close);
+      const dist = lerp(3.2, 0.9, close);
       const target = new THREE.Vector3(letterWorld.x, letterWorld.y, letterWorld.z + dist);
       pos.lerp(target, close);
       look.lerp(letterWorld, close);
     }
-    this.bloom.strength = 0.7;
+    this.bloom.strength = lerp(0.45, 0.12, span(te, 1.0, 2.6));
     return ease.inCubic(span(te, 7.6, 8.6));
   }
 

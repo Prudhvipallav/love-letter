@@ -142,8 +142,9 @@ export class Envelope {
   constructor(card, colors) {
     this.group = new THREE.Group();
     const W = 1.6, H = 1.05;
-    const paperMat = new THREE.MeshStandardMaterial({ color: 0xf4e7d2, roughness: 0.85, side: THREE.DoubleSide });
-    const front = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: letterCanvas(card, 1024, 672, 'envelope'), roughness: 0.85 }));
+    const warmPaper = { emissive: new THREE.Color(0x6b4a2a), emissiveIntensity: 0.3 };
+    const paperMat = new THREE.MeshStandardMaterial({ color: 0xf4e7d2, roughness: 0.85, side: THREE.DoubleSide, ...warmPaper });
+    const front = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: letterCanvas(card, 1024, 672, 'envelope'), roughness: 0.85, ...warmPaper }));
     front.position.z = 0.012;
     const back = new THREE.Mesh(new THREE.PlaneGeometry(W, H), paperMat);
     back.position.z = -0.012;
@@ -152,7 +153,7 @@ export class Envelope {
     tri.moveTo(-W / 2, 0); tri.lineTo(W / 2, 0); tri.lineTo(0, -H * 0.58); tri.closePath();
     this.flap = new THREE.Group();
     this.flap.position.set(0, H / 2, 0.016);
-    const flapMesh = new THREE.Mesh(new THREE.ShapeGeometry(tri), new THREE.MeshStandardMaterial({ color: 0xead9bd, roughness: 0.8, side: THREE.DoubleSide }));
+    const flapMesh = new THREE.Mesh(new THREE.ShapeGeometry(tri), new THREE.MeshStandardMaterial({ color: 0xead9bd, roughness: 0.8, side: THREE.DoubleSide, ...warmPaper }));
     this.flap.add(flapMesh);
     // wax seal
     const seal = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 32), new THREE.MeshStandardMaterial({ color: new THREE.Color(colors.petal), roughness: 0.35, metalness: 0.1, emissive: new THREE.Color(colors.glow), emissiveIntensity: 0.15 }));
@@ -161,7 +162,7 @@ export class Envelope {
     this.flap.add(seal);
     this.seal = seal;
 
-    this.letter = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.9, H * 0.92), new THREE.MeshStandardMaterial({ map: letterCanvas(card, 1024, 680, 'letter'), roughness: 0.9, emissive: 0xffffff, emissiveIntensity: 0.0 }));
+    this.letter = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.9, H * 0.92), new THREE.MeshStandardMaterial({ map: letterCanvas(card, 1024, 680, 'letter'), roughness: 0.9, emissive: 0xffe6c4, emissiveIntensity: 0.2 }));
     this.letter.position.z = 0.0;
     this.letterRest = new THREE.Vector3(0, 0, 0);
 
