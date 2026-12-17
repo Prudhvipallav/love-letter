@@ -24,7 +24,8 @@ export async function onRequest({ request, env, params }) {
       rec.last = now;
       rec.log.unshift({ at: now, country: (request.cf && request.cf.country) || '', device: deviceOf(request.headers.get('user-agent') || '') });
       rec.log = rec.log.slice(0, 30);
-      await putLink(env, id, rec);
+      // past the free plan's daily write limit the count is skipped; the letter still opens
+      try { await putLink(env, id, rec); } catch { /* not counted */ }
     }
     return json({ card: rec.card });
   }
@@ -33,7 +34,7 @@ export async function onRequest({ request, env, params }) {
       rec.ends += 1;
       rec.lastEnd = now;
       if (rec.log[0]) rec.log[0].end = true;
-      await putLink(env, id, rec);
+      try { await putLink(env, id, rec); } catch { /* not counted */ }
     }
     return json({ ok: true });
   }
