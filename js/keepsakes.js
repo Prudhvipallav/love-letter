@@ -3,6 +3,19 @@
 import * as THREE from 'three';
 import { TAU } from './util.js';
 
+function softTexture() {
+  const s = 128;
+  const c = document.createElement('canvas');
+  c.width = c.height = s;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  grd.addColorStop(0, 'rgba(255,255,255,0.8)'); grd.addColorStop(0.4, 'rgba(255,255,255,0.18)'); grd.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grd; g.fillRect(0, 0, s, s);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 function starTexture() {
   const s = 128;
   const c = document.createElement('canvas');
@@ -27,7 +40,7 @@ function starTexture() {
 export class Ring {
   constructor() {
     this.group = new THREE.Group();
-    const gold = new THREE.MeshPhysicalMaterial({ color: 0xf5c77e, metalness: 1, roughness: 0.16, envMapIntensity: 2.2, clearcoat: 0.4 });
+    const gold = new THREE.MeshPhysicalMaterial({ color: 0xf5c77e, metalness: 1, roughness: 0.22, envMapIntensity: 1.3, clearcoat: 0.3 });
     const band = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.055, 40, 160), gold);
     band.scale.set(1, 1, 1.9); // a wider, flatter band
     this.group.add(band);
@@ -58,7 +71,8 @@ export class Ring {
       dispersion: 4, specularIntensity: 1, envMapIntensity: 3.5, flatShading: true, attenuationColor: 0xf2f6ff,
     });
     this.stone = new THREE.Mesh(stoneGeo, this.stoneMat);
-    this.stone.position.y = 0.21;
+    this.stone.position.y = 0.24;
+    this.stone.scale.setScalar(1.35);
     head.add(this.stone);
     this.stoneWorld = new THREE.Vector3();
 
@@ -72,7 +86,7 @@ export class Ring {
       this.stone.add(s);
       return s;
     });
-    this.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xffe2b8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.6 }));
+    this.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTexture(), color: 0xffe2b8, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.6 }));
     this.glow.scale.setScalar(2.4);
     this.group.add(this.glow);
   }

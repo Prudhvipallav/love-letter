@@ -110,7 +110,7 @@ export class Heart {
     });
 
     // particles
-    const n = 5200;
+    const n = 3600;
     const r = rng(5);
     const target = new Float32Array(n * 3);
     const delay = new Float32Array(n);

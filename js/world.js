@@ -105,7 +105,7 @@ const waterShader = {
       vec3 V = normalize(cameraPosition - vWorld);
       float fres = clamp(0.12 + 0.88 * pow(1.0 - max(dot(n, V), 0.0), 4.0), 0.0, 0.85);
       vec4 uv = vUv;
-      uv.xy += n.xz * uv.w * 0.05;
+      uv.xy += n.xz * uv.w * 0.025;
       vec3 refl = texture2DProj(tDiffuse, uv).rgb;
       vec3 c = mix(deep, refl * 0.7, fres);
       vec3 H = normalize(moonDir + V);
@@ -181,11 +181,11 @@ export class World {
     scene.add(this.warm);
 
     // fireflies drifting over the water
-    this.fireflies = this.makeFireflies(260);
+    this.fireflies = this.makeFireflies(70);
     scene.add(this.fireflies);
 
     // splash droplets
-    this.drops = this.makeDrops(260, roseColors);
+    this.drops = this.makeDrops(120, roseColors);
     scene.add(this.drops);
 
     this.rose = new Rose(roseColors);
@@ -215,7 +215,7 @@ export class World {
     this.idTarget = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true });
     this.tagMaterials();
     this.composer.addPass(new RenderPass(scene, this.camera));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.6, 0.5, 0.86);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.45, 0.25, 0.88);
     this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
 
@@ -386,8 +386,8 @@ export class World {
     // --- the main move: glide forward over the water as the rose rises ---
     const glide = ease.inOutSine(span(t, 0, 16.5));
     const above = Math.sin(Math.PI * span(t, 5.5, 15.5)) ** 2; // peek down into the opening rose
-    pos.set(Math.sin(t * 0.18) * 0.35 * (1 - glide), lerp(1.0, HEART_Y, ease.inOutSine(span(t, 1.5, 15))) + 2.1 * above, lerp(15, 6.4, glide));
-    look.set(0, lerp(0.6, HEART_Y, ease.inOutCubic(span(t, 2.4, 10.5))) - 0.35 * above, 0);
+    pos.set(Math.sin(t * 0.18) * 0.35 * (1 - glide), lerp(1.0, HEART_Y, ease.inOutSine(span(t, 1.5, 15))) + 3.6 * above, lerp(15, 6.4, glide));
+    look.set(0, lerp(0.6, HEART_Y, ease.inOutCubic(span(t, 2.4, 10.5))) - 0.6 * above, 0);
 
     // --- rose ---
     const rise = ease.inOutCubic(span(t, T.riseStart, T.riseEnd));
@@ -424,7 +424,7 @@ export class World {
     if (t < T.dissolve && this.seeded) this.seeded = false; // scrubbing backwards
     const form = span(t, T.dissolve, T.formEnd);
     heart.particleUniforms.progress.value = form * 1.05;
-    heart.particleUniforms.opacity.value = span(t, T.dissolve, T.dissolve + 0.6);
+    heart.particleUniforms.opacity.value = span(t, T.dissolve, T.dissolve + 0.6) * (1 - 0.85 * span(t, T.formEnd - 1.2, T.formEnd + 0.8));
     heart.particles.visible = t >= T.dissolve;
     const solid = ease.inOutCubic(span(t, T.formEnd - 2.2, T.formEnd + 0.6));
     const beatT = Math.max(0, t - T.formEnd + 1);
@@ -466,12 +466,12 @@ export class World {
     heart.setOpen(open);
     const halves = 1 - span(te, 3.6, 5.0);
     heart.setSolid(halves);
-    heart.particleUniforms.spread.value = 1.6 * ease.outCubic(span(te, 1.2, 4.5));
-    heart.particleUniforms.opacity.value = 1 - 0.75 * span(te, 1.5, 5);
+    heart.particleUniforms.spread.value = 0.6 * ease.outCubic(span(te, 1.2, 4.5));
+    heart.particleUniforms.opacity.value = 0.15 * (1 - span(te, 1.5, 3.5));
 
     ring.group.visible = te > 1.0;
     const appear = ease.outBack(span(te, 1.2, 3.4), 1.1);
-    ring.group.scale.setScalar(Math.max(0.001, appear));
+    ring.group.scale.setScalar(Math.max(0.001, appear) * 0.62);
     ring.group.rotation.y = lerp(-2.2, 0, ease.outCubic(span(te, 1.2, 4.0))) + 0.08 * Math.sin(t * 0.5);
     ring.group.position.y = HEART_Y - 0.15 + 0.04 * Math.sin(t * 1.1);
     ring.glow.material.opacity = 0.55 * span(te, 1.4, 3) * (1 - span(te, 6, 9));
@@ -485,22 +485,22 @@ export class World {
     if (te < 5) {
       // push in through the opening
       const k = ease.inOutCubic(span(te, 1.5, 5));
-      pos.set(0, HEART_Y, lerp(6.4, 2.25, k));
+      pos.set(0, HEART_Y, lerp(6.4, 2.6, k));
       look.copy(center);
     } else {
       // orbit around the stone: side, then up over the top, then close in
       const k = ease.inOutCubic(span(te, 5, 9.2));
       const close = ease.inCubic(span(te, 8.6, 10.8));
-      const start = new THREE.Vector3(0, HEART_Y, 2.25).sub(stone);
+      const start = new THREE.Vector3(0, HEART_Y, 2.6).sub(stone);
       const r0 = start.length();
       const el0 = Math.asin(start.y / r0);
       const el = lerp(el0, THREE.MathUtils.degToRad(78), k) + THREE.MathUtils.degToRad(8) * close;
       const az = lerp(0, 0.7, k);
-      const r = lerp(lerp(r0, 1.05, k), 0.5, close);
+      const r = lerp(lerp(r0, 1.45, k), 0.85, close);
       pos.set(Math.sin(az) * Math.cos(el) * r, Math.sin(el) * r, Math.cos(az) * Math.cos(el) * r).add(stone);
       look.copy(center).lerp(stone, ease.inOutCubic(span(te, 5, 6.2)));
     }
-    this.bloom.strength = 0.8 + 0.9 * span(te, 8.6, 10.8);
+    this.bloom.strength = 0.45 + 0.6 * span(te, 9.2, 10.8);
     return ease.inCubic(span(te, 9.8, 11.0));
   }
 
@@ -516,8 +516,8 @@ export class World {
     const shrink = ease.inOutCubic(span(te, 1.8, 3.8));
     heart.group.scale.multiplyScalar(1 - 0.55 * shrink);
     heart.setSolid(1 - shrink);
-    heart.particleUniforms.spread.value = 2.2 * ease.outCubic(span(te, 1.8, 4.5));
-    heart.particleUniforms.opacity.value = 1 - span(te, 2.5, 5.5);
+    heart.particleUniforms.spread.value = 0.8 * ease.outCubic(span(te, 1.8, 4.5));
+    heart.particleUniforms.opacity.value = 0.15 * (1 - span(te, 2.0, 4.0));
     heart.setGlow(0.3 + 1.2 * span(te, 0.8, 2.2) * (1 - shrink));
 
     env.group.visible = te > 1.3;

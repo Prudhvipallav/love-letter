@@ -142,7 +142,7 @@ export class GlyphPass {
         tAtlas: { value: null }, tTok: { value: this.tokenTexture() },
         res: { value: new THREE.Vector2() }, cell: { value: new THREE.Vector2() },
         circA: { value: new THREE.Vector3(0, 0, 1e6) }, circB: { value: new THREE.Vector3(0, 0, -1) },
-        bright: { value: 1.2 }, fill: { value: 0.32 }, glowAmt: { value: 0.35 },
+        bright: { value: 1.25 }, fill: { value: 0.2 }, glowAmt: { value: 0.12 },
         bg: { value: new THREE.Vector3(5 / 255, 5 / 255, 5 / 255) }, fade: { value: 1 },
       },
     });
@@ -181,8 +181,8 @@ export class GlyphPass {
   setSize(cssW, cssH, dpr) {
     const devW = Math.round(cssW * dpr), devH = Math.round(cssH * dpr);
     const portrait = cssH > cssW;
-    const rows = portrait ? 150 : 96;
-    const cellH = Math.max(9, Math.round(devH / rows));
+    const rows = portrait ? 220 : 150;
+    const cellH = Math.max(7, Math.round(devH / rows));
     const font = `bold ${Math.round(cellH / 0.95)}px "JetBrains Mono", Consolas, Menlo, "DejaVu Sans Mono", monospace`;
     const probe = document.createElement('canvas').getContext('2d');
     probe.font = font;

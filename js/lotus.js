@@ -44,7 +44,7 @@ export class Lotus {
     const { W, H, dpr } = this;
     const id = g.idMode;
     const n = this.pal.night;
-    const R = Math.min(W, H) * 0.26;
+    const R = Math.min(W, H) * 0.36;
     const cx = W / 2, cy = H * 0.56;
     const hy = H * 0.42;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);

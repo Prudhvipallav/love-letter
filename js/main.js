@@ -61,7 +61,7 @@ function resize() {
   renderer.setPixelRatio(dpr);
   renderer.setSize(W, H, false);
   glyphs.setSize(W, H, dpr);
-  const scale = (glyphs.cols * 2) / W; // two samples per character
+  const scale = (glyphs.cols * 3) / W; // three samples per character
   home.resize(W, H, scale);
   lotus.resize(W, H, scale);
   homeTex?.color.dispose(); homeTex?.id.dispose(); lotusTex?.color.dispose(); lotusTex?.id.dispose();
@@ -84,7 +84,7 @@ const worldReady = (async () => {
     resize(); // rebuild the glyph atlas with the web font
     const mod = await import('./world.js');
     world = new mod.World(renderer, card);
-    world.resize(innerWidth, innerHeight, (glyphs.cols * 2) / innerWidth);
+    world.resize(innerWidth, innerHeight, (glyphs.cols * 3) / innerWidth);
     worldDuration = mod.worldDuration(card.mode);
     world.render(0); // compile shaders now, not mid-story
     world.readyAt = clock.now;
