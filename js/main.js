@@ -9,8 +9,10 @@ import { decodeCard, resolveCard } from './templates.js';
 import { Home, DRONE } from './home.js';
 import { Lotus, LOTUS_DURATION } from './lotus.js';
 import { GlyphPass } from './glyphs.js';
+import { loadRawCard, reportEnd } from './links.js';
 
-const card = resolveCard(decodeCard(location.hash));
+const loaded = await loadRawCard(decodeCard);
+const card = resolveCard(loaded.raw);
 const $ = (id) => document.getElementById(id);
 
 // story beats, in seconds after the tap
@@ -23,6 +25,13 @@ document.title = card.mode === 'couple' ? `For ${card.to}` : `A letter for ${car
 $('title').textContent = card.title;
 $('subtitle').textContent = card.subtitle;
 $('glimpse-label').textContent = card.button;
+if (loaded.missing) {
+  // the short link was mistyped or removed: show the scene, but say so instead of a letter
+  document.title = 'Letter not found';
+  $('title').textContent = 'Letter not found';
+  $('subtitle').textContent = 'check the link, or ask the person who sent it';
+  $('glimpse').hidden = true;
+}
 
 const homeEl = $('home');
 const flash = $('flash');
@@ -111,6 +120,7 @@ $('again').addEventListener('click', () => location.reload());
 function showMessage() {
   if (messageShown) return;
   messageShown = true;
+  reportEnd(loaded.id);
   const msg = $('message');
   msg.classList.add(card.mode);
   $('eyebrow').textContent = card.mode === 'couple' ? `// for ${card.to}, with all my heart` : `// a letter for ${card.to}`;

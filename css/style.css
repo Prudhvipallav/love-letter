@@ -50,6 +50,7 @@ canvas { display: block; }
   transition: opacity 1.2s ease, transform 1.4s cubic-bezier(.2,.8,.2,1), background 0.3s ease;
 }
 #glimpse.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#glimpse[hidden] { display: none; }
 #glimpse:hover { background: rgba(255, 240, 235, 0.2); }
 #glimpse:focus-visible { outline: 2px solid #ffd6c8; outline-offset: 4px; }
 #glimpse svg { width: 18px; height: 18px; fill: #ff8fa8; filter: drop-shadow(0 0 6px rgba(255, 120, 150, 0.8)); animation: beat 1.6s ease-in-out infinite; }
