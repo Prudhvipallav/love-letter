@@ -1,8 +1,10 @@
 # love-letter
 
+**Live: [love-letter-2kv.pages.dev](https://love-letter-2kv.pages.dev/)**
+
 An animated letter you send as a link. The person who opens it sees:
 
-1. A willow on a lakeshore at sunset, two people on one swing, bouquets flying in from both sides.
+1. A drone shot glides down to a willow island on a lake at sunset: two people on one swing, bouquets flying in from both sides.
 2. A small "glimpse" button. Tapping it closes the scene into a circle, and a lotus opens in a new circle.
 3. The camera glides over a night lake. A rose rises out of the water, blooms, and its petals turn into a rotating heart.
 4. The ending depends on the kind of letter:
@@ -46,3 +48,7 @@ Connect this repository in Cloudflare Pages with no build command and `/` as the
 ## Credits
 
 The scene ideas and the code-character look come from pygame sketches by [Halil Colak](https://halilcolak.vercel.app/): a willow with a swing over a lake, a diamond ring, a lily and rose bouquet, a lotus on a moonlit lake, and a heart written in "I love you". This site rebuilds those ideas for the web; the sketches themselves are his work.
+
+## License
+
+[CC BY-NC 4.0](LICENSE). You may copy, remix and rebuild this for non-commercial use, as long as you credit the author and Halil Colak, link back here, and do not present it as your own. Selling it, or selling letters made with it, is not allowed. three.js in `vendor/three` keeps its MIT license.

@@ -1,0 +1,34 @@
+Copyright (c) 2026 Prudhvipallav (https://github.com/Prudhvipallav)
+
+love-letter is licensed under the Creative Commons Attribution-NonCommercial 4.0
+International License (CC BY-NC 4.0). The full legal text is at
+https://creativecommons.org/licenses/by-nc/4.0/legalcode
+
+In plain words (this summary is not a substitute for the license):
+
+  You may   copy, share, remix, adapt and rebuild this work, for any
+            non-commercial purpose.
+
+  You must  give credit: name the author, link to
+            https://github.com/Prudhvipallav/love-letter, say that it is
+            licensed under CC BY-NC 4.0, and say if you changed it.
+            Do not present this work, or your copy of it, as your own
+            original work.
+
+  You may not  sell it or use it for commercial purposes, including selling
+            access to it, selling letters or links made with it, or running
+            it as a paid service.
+
+For commercial use, ask the author for permission first.
+
+Credits that must be kept
+-------------------------
+The scene ideas and the code-character look are based on pygame sketches by
+Halil Colak (https://halilcolak.vercel.app/). Keep this credit in any copy or
+adaptation.
+
+Third-party code
+----------------
+vendor/three/ is three.js, copyright three.js authors, under the MIT License
+(see vendor/three/LICENSE). It is not covered by the license above.
+Fonts are loaded from Google Fonts under their own licenses.
