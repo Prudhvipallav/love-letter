@@ -69,6 +69,10 @@ nav.top .brand { font: 30px 'Great Vibes', cursive; color: var(--accent); opacit
 .chosen .hint { margin: 6px 0 10px; }
 .change { color: var(--accent); font-size: 17px; }
 
+/* credits */
+.credits { margin-top: 8vh; padding-top: 18px; border-top: 1px solid var(--line); color: var(--soft); font-size: 16px; font-style: italic; }
+.credits a { color: var(--accent); }
+
 /* my links */
 .links { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
 .links > li { border: 1px solid var(--line); border-radius: 14px; background: #fff; padding: 16px 18px; }

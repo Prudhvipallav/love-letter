@@ -42,3 +42,7 @@ npx wrangler pages dev .
 ## Deploy on Cloudflare Pages
 
 Connect this repository in Cloudflare Pages with no build command and `/` as the output directory.
+
+## Credits
+
+The scene ideas and the code-character look come from pygame sketches by [Halil Colak](https://halilcolak.vercel.app/): a willow with a swing over a lake, a diamond ring, a lily and rose bouquet, a lotus on a moonlit lake, and a heart written in "I love you". This site rebuilds those ideas for the web; the sketches themselves are his work.
