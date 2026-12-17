@@ -1,81 +1,103 @@
-import { TEMPLATES, TEMPLATE_BY_ID, PALETTES, ROSES, fill, encodeCard } from './templates.js';
+import { TEMPLATES, TEMPLATE_BY_ID, fill, encodeCard } from './templates.js';
+import { saveMyLink } from './links.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('form');
-const state = { t: TEMPLATES[0].id, edited: false };
+const params = new URLSearchParams(location.search);
+const tpl = TEMPLATE_BY_ID[params.get('t')] || TEMPLATES[0];
+const state = { edited: false, made: null };
 
-function mode() { return form.mode.value; }
-function names() { return { to: $('to').value.trim() || 'you', from: $('from').value.trim() || 'me' }; }
+$('tpl-name').textContent = tpl.name;
+$('tpl-blurb').textContent = tpl.blurb;
+$('tpl-video').poster = `/assets/previews/${tpl.id}.jpg`;
+$('tpl-video').src = `/assets/previews/${tpl.id}.mp4`;
+form.mode.value = tpl.mode;
+document.title = `Make your letter: ${tpl.name}`;
 
-function renderTemplates() {
-  const wrap = $('templates');
-  wrap.textContent = '';
-  const m = mode();
-  const list = [...TEMPLATES].sort((a, b) => (a.mode === m ? 0 : 1) - (b.mode === m ? 0 : 1));
-  for (const t of list) {
-    const pal = PALETTES[t.palette];
-    const rose = ROSES[t.rose];
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'tpl' + (t.id === state.t ? ' on' : '') + (t.mode !== m ? ' other' : '');
-    b.setAttribute('aria-pressed', t.id === state.t);
-    b.style.setProperty('--sky', `linear-gradient(180deg, ${pal.sky.join(',')})`);
-    b.style.setProperty('--rose', rose.petal);
-    b.innerHTML = '<span class="swatch"><i></i></span><strong></strong><small></small>';
-    b.querySelector('strong').textContent = t.name;
-    b.querySelector('small').textContent = t.blurb;
-    b.addEventListener('click', () => {
-      state.t = t.id;
-      if (!state.edited) setMessageFromTemplate();
-      renderTemplates();
-      update();
-    });
-    wrap.appendChild(b);
-  }
+const names = () => ({ to: $('to').value.trim() || 'you', from: $('from').value.trim() || 'me' });
+
+function cardData() {
+  const n = names();
+  const data = { t: tpl.id, m: form.mode.value, to: n.to, fr: n.from, tg: form.tg.value, fg: form.fg.value };
+  const msg = $('message').value.trim();
+  if (msg && msg !== fill(tpl.message, n)) data.msg = msg; // keep links short when unchanged
+  return data;
 }
 
+const hashLink = () => `${location.origin}/play#${encodeCard(cardData())}`;
+
 function setMessageFromTemplate() {
-  $('message').value = fill(TEMPLATE_BY_ID[state.t].message, names());
+  $('message').value = fill(tpl.message, names());
   state.edited = false;
 }
 
-function link() {
-  const n = names();
-  const tpl = TEMPLATE_BY_ID[state.t];
-  const data = { t: state.t, m: mode(), to: n.to, fr: n.from, tg: form.tg.value, fg: form.fg.value };
-  const msg = $('message').value.trim();
-  if (msg && msg !== fill(tpl.message, n)) data.msg = msg; // keep links short when unchanged
-  const base = new URL('index.html', location.href);
-  base.hash = encodeCard(data);
-  return base.toString();
-}
-
-function update() {
+// any change after a link was made means the next link will be a new one
+function changed() {
   $('count').textContent = $('message').value.length;
-  $('link').value = link();
-}
-
-form.addEventListener('change', (e) => {
-  if (e.target.name === 'mode') {
-    const first = TEMPLATES.find((t) => t.mode === mode());
-    if (TEMPLATE_BY_ID[state.t].mode !== mode() && first) {
-      state.t = first.id;
-      if (!state.edited) setMessageFromTemplate();
-    }
-    renderTemplates();
+  if (state.made) {
+    state.made = null;
+    $('result').hidden = true;
+    $('create').textContent = 'Create link';
   }
-  update();
-});
-for (const id of ['to', 'from']) {
-  $(id).addEventListener('input', () => { if (!state.edited) setMessageFromTemplate(); update(); });
 }
-$('message').addEventListener('input', () => { state.edited = true; update(); });
 
-$('preview').addEventListener('click', () => window.open(link(), '_blank', 'noopener'));
+form.addEventListener('change', changed);
+for (const id of ['to', 'from']) {
+  $(id).addEventListener('input', () => { if (!state.edited) setMessageFromTemplate(); changed(); });
+}
+$('message').addEventListener('input', () => { state.edited = true; changed(); });
+
+$('preview').addEventListener('click', () => window.open(hashLink(), '_blank', 'noopener'));
+
+$('create').addEventListener('click', async () => {
+  if (!$('to').value.trim() || !$('from').value.trim()) {
+    showError('Add both names first.');
+    ($('to').value.trim() ? $('from') : $('to')).focus();
+    return;
+  }
+  showError('');
+  const btn = $('create');
+  btn.disabled = true;
+  btn.textContent = 'Creating...';
+  const data = cardData();
+  let url, note;
+  try {
+    const res = await fetch('/api/links', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ card: data }),
+    });
+    if (res.status === 503) throw Object.assign(new Error('off'), { off: true });
+    if (!res.ok) throw new Error('server');
+    const { id, key } = await res.json();
+    url = `${location.origin}/l/${id}`;
+    saveMyLink({ id, key, to: data.to, t: data.t, m: data.m, created: Date.now() });
+    note = 'Saved in My links on this browser, where you can see when it is opened.';
+  } catch (e) {
+    // no link store yet (or offline): the long link still works, it just is not tracked
+    url = hashLink();
+    note = e.off
+      ? 'Tracking is not switched on for this site yet, so this is a full link and opens are not counted.'
+      : 'Could not reach the server, so this is a full link and opens are not counted.';
+  }
+  state.made = url;
+  btn.disabled = false;
+  btn.textContent = 'Link ready';
+  $('link').value = url;
+  $('open').href = url;
+  $('whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${data.to}, open this somewhere quiet: ${url}`)}`;
+  $('result-note').textContent = note;
+  $('result').hidden = false;
+  $('result').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+
+function showError(text) {
+  $('error').textContent = text;
+  $('error').hidden = !text;
+}
+
 $('copy').addEventListener('click', async () => {
   const btn = $('copy');
   try {
-    await navigator.clipboard.writeText(link());
+    await navigator.clipboard.writeText($('link').value);
   } catch {
     $('link').select();
     document.execCommand('copy');
@@ -86,10 +108,9 @@ $('copy').addEventListener('click', async () => {
 if (navigator.share) {
   $('share').hidden = false;
   $('share').addEventListener('click', () => {
-    navigator.share({ title: 'Something for you', text: `${names().to}, open this somewhere quiet.`, url: link() }).catch(() => {});
+    navigator.share({ title: 'Something for you', text: `${names().to}, open this somewhere quiet.`, url: $('link').value }).catch(() => {});
   });
 }
 
-renderTemplates();
 setMessageFromTemplate();
-update();
+changed();

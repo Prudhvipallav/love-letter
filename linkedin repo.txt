@@ -10,6 +10,9 @@ HOW: Every scene is drawn twice at low resolution, once as a picture and once as
 DETAIL: The 3D scene renders at about two samples per character cell instead of full screen resolution, because the text grid only needs that much detail. Material maps are antialiased, so the shader reads several taps per cell and keeps the one that decodes to a clean material id, which stops wrong words appearing along edges.
 STUCK: The first pass looked low resolution: 150 text rows on a phone with 2 samples per character blurred everything. Moving to 220 rows, 3 samples per character, less glow and fewer loose particles made it read clearly. A bright envelope also grew a large bloom halo that the text grid turned into a solid blob; turning bloom down for that ending fixed it.
 WHAT (later): Added an opening drone shot that glides down onto a willow island, and kept the same island in the night scene so the story feels like one place.
-NEXT: Test on real phones, deploy on Cloudflare Pages.
+WHAT (evening): Merged and deployed the first version. Added a home page with every template and its own preview clip, a create page that ends in a short link like /l/x7k2p9, and a My links page that shows whether each link was opened, how often, and whether it was watched to the end.
+DETAIL (evening): The start button could not be clicked. The end-of-story message panel was fully transparent but still covered the screen, so it caught every tap. Earlier tests called the tap function directly, which is why they missed it; a real mouse click in a test browser found it.
+HOW (evening): Links and open counts live in Cloudflare Workers KV behind three small Pages Functions. The sender gets a secret key that stays in their browser, so only they can see stats or delete a link; no accounts. If the store is not set up, the page falls back to the old link that carries the whole letter.
+NEXT: Turn on the KV store in Cloudflare, test on real phones.
 POST: maybe
 PRIVATE: The scene ideas came from pygame scripts in the owner's folder that carry other creators' handles; do not present those scripts as the owner's own work.
