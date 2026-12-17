@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Make a love letter link</title>
+  <meta name="description" content="Make an animated letter for someone you love, and send it as a link.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/create.css">
+</head>
+<body>
+  <main class="maker">
+    <header>
+      <h1>Send someone an evening</h1>
+      <p>A willow, a swing, a rose rising out of the lake, and your words at the end. Fill this in and share the link.</p>
+    </header>
+
+    <form id="form" autocomplete="off">
+      <section>
+        <h2><span>1</span> Who is it for?</h2>
+        <div class="modes" role="radiogroup" aria-label="Kind of letter">
+          <label class="mode"><input type="radio" name="mode" value="couple" checked>
+            <strong>My partner</strong><small>the heart opens and shows a ring</small></label>
+          <label class="mode"><input type="radio" name="mode" value="friend">
+            <strong>A friend or anyone else</strong><small>a letter comes out of the heart</small></label>
+        </div>
+      </section>
+
+      <section>
+        <h2><span>2</span> Pick a template</h2>
+        <div id="templates" class="templates"></div>
+      </section>
+
+      <section class="people">
+        <h2><span>3</span> The two of you</h2>
+        <p class="hint">They sit together on the swing on the first screen.</p>
+        <div class="row">
+          <label>Their name<input id="to" maxlength="40" placeholder="e.g. Ananya" required></label>
+          <fieldset><legend>They are</legend>
+            <label><input type="radio" name="tg" value="f" checked> a girl</label>
+            <label><input type="radio" name="tg" value="m"> a boy</label>
+          </fieldset>
+        </div>
+        <div class="row">
+          <label>Your name<input id="from" maxlength="40" placeholder="e.g. Dhruv" required></label>
+          <fieldset><legend>You are</legend>
+            <label><input type="radio" name="fg" value="m" checked> a boy</label>
+            <label><input type="radio" name="fg" value="f"> a girl</label>
+          </fieldset>
+        </div>
+      </section>
+
+      <section>
+        <h2><span>4</span> Your message</h2>
+        <p class="hint">Start from the template's words or write your own. A blank line starts a new paragraph.</p>
+        <textarea id="message" rows="9" maxlength="1200"></textarea>
+        <div class="count"><span id="count">0</span> / 1200</div>
+      </section>
+
+      <section class="share">
+        <h2><span>5</span> Send it</h2>
+        <div class="buttons">
+          <button type="button" id="preview" class="ghost">Preview</button>
+          <button type="button" id="copy">Copy link</button>
+          <button type="button" id="share" class="ghost" hidden>Share</button>
+        </div>
+        <input id="link" readonly aria-label="Your link">
+        <p class="hint">Your words live inside the link itself. Nothing is stored on a server, so keep the link if you want to send it again.</p>
+      </section>
+    </form>
+  </main>
+  <script type="module" src="js/create.js"></script>
+</body>
+</html>

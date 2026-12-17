@@ -1,0 +1,112 @@
+:root {
+  --ink: #f6ece8;
+  --dim: rgba(246, 236, 232, 0.72);
+  --script: 'Great Vibes', 'Brush Script MT', cursive;
+  --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --mono: 'JetBrains Mono', Consolas, Menlo, 'DejaVu Sans Mono', monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #07050a; color: var(--ink); font-family: var(--serif); }
+body.story { overflow: hidden; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+canvas { display: block; }
+#stage, #home, #flash { position: fixed; inset: 0; width: 100%; height: 100%; }
+#stage { background: #050505; }
+#home { z-index: 2; pointer-events: none; }
+#home #glimpse { pointer-events: auto; }
+#home.leaving .home-text { opacity: 0; transition: opacity 0.8s ease; }
+#flash { z-index: 4; pointer-events: none; opacity: 0; background: #fff4f6; }
+
+#hud {
+  position: fixed; z-index: 3; left: max(18px, 4.5vw); bottom: max(16px, 2.6vh); pointer-events: none;
+  font: 400 clamp(10px, 1.5vmin, 13px)/1.6 var(--mono); color: #8a8a8a; letter-spacing: 0.02em;
+  transition: opacity 0.8s ease;
+}
+#hud-name { color: #c4c4c4; }
+#hud.hide { opacity: 0; }
+
+.home-text {
+  position: absolute; left: 0; right: 0; top: max(7vh, env(safe-area-inset-top));
+  text-align: center; pointer-events: none; padding: 0 6vw;
+}
+.home-text h1 {
+  margin: 0; font-family: var(--script); font-weight: 400; line-height: 1.05;
+  font-size: clamp(44px, 11vmin, 104px); color: #fff3ec; transition: opacity 0.8s ease;
+  text-shadow: 0 0 28px rgba(255, 190, 160, 0.45), 0 2px 10px rgba(40, 10, 20, 0.4);
+  opacity: 0; transform: translateY(14px); filter: blur(6px);
+  transition: opacity 1.8s ease 2.6s, transform 2.2s cubic-bezier(.2,.7,.2,1) 2.6s, filter 1.8s ease 2.6s;
+}
+.home-text p {
+  margin: 0.6em 0 0; letter-spacing: 0.02em; font-family: var(--mono);
+  font-size: clamp(11px, 2vmin, 15px); color: var(--dim);
+  opacity: 0; transition: opacity 1.6s ease 3.6s;
+}
+#home.on .home-text h1 { opacity: 1; transform: none; filter: none; }
+#home.on .home-text p { opacity: 1; }
+
+#glimpse {
+  position: absolute; left: 50%; bottom: max(7vh, calc(env(safe-area-inset-bottom) + 24px));
+  transform: translate(-50%, 16px); display: inline-flex; align-items: center; gap: 10px;
+  padding: 12px 22px 12px 16px; border-radius: 999px; cursor: pointer;
+  font: 400 clamp(12px, 1.9vmin, 15px)/1 var(--mono); letter-spacing: 0.02em; color: #fff4ef;
+  background: rgba(10, 6, 10, 0.55); border: 1px solid rgba(255, 190, 200, 0.45);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 6px 30px rgba(30, 5, 20, 0.35), inset 0 0 18px rgba(255, 200, 190, 0.12);
+  opacity: 0; pointer-events: none;
+  transition: opacity 1.2s ease, transform 1.4s cubic-bezier(.2,.8,.2,1), background 0.3s ease;
+}
+#glimpse.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#glimpse:hover { background: rgba(255, 240, 235, 0.2); }
+#glimpse:focus-visible { outline: 2px solid #ffd6c8; outline-offset: 4px; }
+#glimpse svg { width: 18px; height: 18px; fill: #ff8fa8; filter: drop-shadow(0 0 6px rgba(255, 120, 150, 0.8)); animation: beat 1.6s ease-in-out infinite; }
+.glimpse-ring { position: absolute; inset: -1px; border-radius: inherit; border: 1px solid rgba(255, 210, 200, 0.55); animation: halo 2.6s ease-out infinite; pointer-events: none; }
+#glimpse.gone { opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
+
+@keyframes beat { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.22); } 24% { transform: scale(1.02); } 36% { transform: scale(1.14); } 50% { transform: scale(1); } }
+@keyframes halo { 0% { transform: scale(1); opacity: 0.8; } 100% { transform: scale(1.35, 1.8); opacity: 0; } }
+
+.maker-link {
+  position: fixed; right: 14px; top: 12px; z-index: 5; font: 12px var(--mono); color: rgba(255, 240, 235, 0.45);
+  text-decoration: none; transition: opacity 0.6s ease, color 0.2s ease;
+}
+.maker-link:hover { color: rgba(255, 240, 235, 0.9); }
+.maker-link.hide { opacity: 0; pointer-events: none; }
+
+/* the message at the end */
+#message {
+  position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 6vh 6vw; overflow-y: auto; opacity: 0; transition: opacity 1.4s ease;
+  background: radial-gradient(120% 90% at 50% 20%, #3a1a2e 0%, #160a16 55%, #07050a 100%);
+}
+#message.friend { background: radial-gradient(120% 90% at 50% 10%, #f8efe2 0%, #eadbc4 60%, #d8c2a2 100%); }
+#message.on { opacity: 1; }
+#message .paper { width: min(620px, 100%); text-align: left; }
+#message.couple .paper { color: #fbeee8; }
+#message.friend .paper { color: #3e2a1f; }
+.eyebrow { font-family: var(--mono); letter-spacing: 0.02em; font-size: 13px; opacity: 0.7; text-align: center; margin: 0 0 4vh; }
+#message-body p {
+  font-size: clamp(19px, 2.6vmin, 25px); line-height: 1.55; margin: 0 0 1.05em;
+  opacity: 0; transform: translateY(10px); filter: blur(5px);
+  transition: opacity 1.4s ease, transform 1.6s cubic-bezier(.2,.7,.2,1), filter 1.4s ease;
+}
+#message-body p:first-child { font-family: var(--script); font-size: clamp(34px, 6vmin, 52px); line-height: 1.2; }
+#message-body p.in, .signature.in { opacity: 1; transform: none; filter: none; }
+.signature {
+  font-family: var(--script); font-size: clamp(30px, 5vmin, 44px); text-align: right; margin: 2vh 0 0;
+  opacity: 0; transform: translateY(10px); filter: blur(5px); transition: opacity 1.6s ease, transform 1.6s ease, filter 1.6s ease;
+}
+#message.couple .signature { color: #ffc6cf; text-shadow: 0 0 18px rgba(255, 120, 150, 0.5); }
+.after { display: flex; gap: 22px; margin-top: 6vh; opacity: 0; transition: opacity 1.2s ease; }
+.after.in { opacity: 1; }
+.after button, .after a {
+  font: 14px var(--mono); color: inherit; background: none; border: 0; border-bottom: 1px solid currentColor;
+  padding: 2px 0; cursor: pointer; text-decoration: none; opacity: 0.75;
+}
+#message.couple .after { color: #fbeee8; }
+#message.friend .after { color: #5a3e2e; }
+.after button:hover, .after a:hover { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  #glimpse svg, .glimpse-ring { animation: none; }
+}
