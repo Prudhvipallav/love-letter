@@ -1,5 +1,4 @@
 import { TEMPLATES, TEMPLATE_BY_ID, fill, encodeCard } from './templates.js';
-import { saveMyLink } from './links.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('form');
@@ -24,7 +23,7 @@ function cardData() {
   return data;
 }
 
-const hashLink = () => `${location.origin}/play#${encodeCard(cardData())}`;
+const hashLink = async () => `${location.origin}/play#${await encodeCard(cardData())}`;
 
 function setMessageFromTemplate() {
   $('message').value = fill(tpl.message, names());
@@ -47,7 +46,11 @@ for (const id of ['to', 'from']) {
 }
 $('message').addEventListener('input', () => { state.edited = true; changed(); });
 
-$('preview').addEventListener('click', () => window.open(hashLink(), '_blank', 'noopener'));
+$('preview').addEventListener('click', async () => {
+  const w = window.open('', '_blank'); // open now so popup blockers allow it
+  const url = await hashLink();
+  if (w) { w.opener = null; w.location = url; } else location.href = url;
+});
 
 $('create').addEventListener('click', async () => {
   if (!$('to').value.trim() || !$('from').value.trim()) {
@@ -60,30 +63,14 @@ $('create').addEventListener('click', async () => {
   btn.disabled = true;
   btn.textContent = 'Creating...';
   const data = cardData();
-  let url, note;
-  try {
-    const res = await fetch('/api/links', {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ card: data }),
-    });
-    if (res.status === 503) throw Object.assign(new Error('off'), { off: true });
-    if (!res.ok) throw new Error('server');
-    const { id, key } = await res.json();
-    url = `${location.origin}/l/${id}`;
-    saveMyLink({ id, key, to: data.to, t: data.t, m: data.m, created: Date.now() });
-    note = 'Saved in My links on this browser, where you can see when it is opened.';
-  } catch (e) {
-    // no link store yet (or offline): the long link still works, it just is not tracked
-    url = hashLink();
-    note = e.off
-      ? 'Tracking is not switched on for this site yet, so this is a full link and opens are not counted.'
-      : 'Could not reach the server, so this is a full link and opens are not counted.';
-  }
+  const url = await hashLink();
+  const note = 'Names and message are packed and scrambled inside the link, so they are not readable in it. Nothing is saved anywhere.';
   state.made = url;
   btn.disabled = false;
   btn.textContent = 'Link ready';
   $('link').value = url;
   $('open').href = url;
-  $('whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${data.to}, open this somewhere quiet: ${url}`)}`;
+  $('whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`Open this somewhere quiet: ${url}`)}`;
   $('result-note').textContent = note;
   $('result').hidden = false;
   $('result').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -108,7 +95,7 @@ $('copy').addEventListener('click', async () => {
 if (navigator.share) {
   $('share').hidden = false;
   $('share').addEventListener('click', () => {
-    navigator.share({ title: 'Something for you', text: `${names().to}, open this somewhere quiet.`, url: $('link').value }).catch(() => {});
+    navigator.share({ title: 'Something for you', text: "Open this somewhere quiet.", url: $('link').value }).catch(() => {});
   });
 }
 
