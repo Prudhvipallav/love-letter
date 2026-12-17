@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { clock, ease, span, clamp, TAU } from './util.js';
 import { decodeCard, resolveCard } from './templates.js';
-import { Home } from './home.js';
+import { Home, DRONE } from './home.js';
 import { Lotus, LOTUS_DURATION } from './lotus.js';
 import { GlyphPass } from './glyphs.js';
 
@@ -97,7 +97,7 @@ const worldReady = (async () => {
 function start() {
   homeStart = clock.tick();
   requestAnimationFrame(() => homeEl.classList.add('on'));
-  setTimeout(() => { if (tapAt === null) button.classList.add('show'); }, 5200);
+  setTimeout(() => { if (tapAt === null) button.classList.add('show'); }, (DRONE + 2.2) * 1000);
 }
 
 button.addEventListener('click', () => {
@@ -148,7 +148,7 @@ function frame() {
     homeTex.refresh();
     glyphs.render({ ...homeTex, circle: FULL(W, H) }, null, dpr, clamp(ht / 1.8));
     const th = home.swingState(ht).th;
-    setHud(`swing ${th >= 0 ? '+' : '-'}${Math.abs(th * 57.2958).toFixed(2).padStart(5, '0')}°   bouquets ${ht > 2.9 ? 2 : ht > 2.6 ? 1 : 0}`);
+    setHud(`swing ${th >= 0 ? '+' : '-'}${Math.abs(th * 57.2958).toFixed(2).padStart(5, '0')}°   bouquets ${ht > DRONE + 1.6 ? 2 : ht > DRONE + 1.3 ? 1 : 0}`);
     return;
   }
   const s = now - tapAt;

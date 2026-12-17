@@ -188,6 +188,10 @@ export class World {
     this.drops = this.makeDrops(120, roseColors);
     scene.add(this.drops);
 
+    // the island with the willow, now at night, off to the left
+    this.island = this.makeIsland();
+    scene.add(this.island);
+
     this.rose = new Rose(roseColors);
     this.rose.group.scale.setScalar(1.05);
     scene.add(this.rose.group);
@@ -280,6 +284,60 @@ export class World {
     this.scene.fog = fog;
     this.water.onBeforeRender = before;
     for (const [o, m, v] of swapped) { o.material = m; o.visible = v; }
+  }
+
+  makeIsland() {
+    const g = new THREE.Group();
+    g.position.set(-6.2, 0, -14);
+    g.scale.setScalar(0.85);
+    const land = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 16), new THREE.MeshStandardMaterial({ color: 0x2c4a22, roughness: 0.9 }));
+    land.scale.set(6.5, 0.7, 4);
+    land.userData.cls = MAT.LAND;
+    g.add(land);
+    const barkMat = new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.9 });
+    const trunkCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.6, 0.2, 0), new THREE.Vector3(0.1, 1.6, 0.1), new THREE.Vector3(0.9, 3.0, 0), new THREE.Vector3(0.6, 4.4, 0),
+    ]);
+    const trunk = new THREE.Mesh(new THREE.TubeGeometry(trunkCurve, 30, 0.32, 10), barkMat);
+    trunk.userData.cls = MAT.BARK;
+    g.add(trunk);
+    const limbCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.7, 3.8, 0), new THREE.Vector3(2.4, 4.7, 0.3), new THREE.Vector3(4.4, 4.5, 0.6), new THREE.Vector3(6.0, 4.6, 0.8),
+    ]);
+    const limb = new THREE.Mesh(new THREE.TubeGeometry(limbCurve, 30, 0.14, 8), barkMat);
+    limb.userData.cls = MAT.BARK;
+    g.add(limb);
+    // hanging willow strands
+    const r = rng(12);
+    const n = 420;
+    const strand = new THREE.CylinderGeometry(0.035, 0.02, 1, 4, 1, true);
+    strand.translate(0, -0.5, 0);
+    const leaves = new THREE.InstancedMesh(strand, new THREE.MeshStandardMaterial({ color: 0x3f6e2a, roughness: 0.8, emissive: 0x0c1a08 }), n);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), p = new THREE.Vector3();
+    for (let i = 0; i < n; i++) {
+      const top = r() < 0.6 ? limbCurve.getPoint(0.15 + 0.85 * r()) : new THREE.Vector3(0.7 + (r() - 0.5) * 4, 4.2 + r() * 1.4, (r() - 0.5) * 3);
+      p.set(top.x + (r() - 0.5) * 0.8, top.y + r() * 0.5, top.z + (r() - 0.5) * 1.6);
+      const len = 1.2 + r() * Math.max(0.5, p.y - 1.0);
+      q.setFromAxisAngle(new THREE.Vector3(0, 0, 1), (r() - 0.5) * 0.12);
+      sc.set(1, len, 1);
+      leaves.setMatrixAt(i, m.compose(p, q, sc));
+    }
+    leaves.userData.cls = MAT.LEAF;
+    g.add(leaves);
+    // the swing, empty now: the two of them are somewhere else tonight
+    const rope = new THREE.MeshStandardMaterial({ color: 0xd8c096 });
+    for (const x of [3.2, 4.2]) {
+      const rr = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 3.2, 4), rope);
+      rr.position.set(x, 3.0, 0.45);
+      rr.userData.cls = MAT.ROPE;
+      g.add(rr);
+    }
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.08, 0.35), new THREE.MeshStandardMaterial({ color: 0xb06a32 }));
+    seat.position.set(3.7, 1.4, 0.45);
+    seat.userData.cls = MAT.WOOD;
+    g.add(seat);
+    this.swingSeat = seat;
+    return g;
   }
 
   makeFireflies(n) {
@@ -388,6 +446,8 @@ export class World {
     const above = Math.sin(Math.PI * span(t, 5.5, 15.5)) ** 2; // peek down into the opening rose
     pos.set(Math.sin(t * 0.18) * 0.35 * (1 - glide), lerp(1.0, HEART_Y, ease.inOutSine(span(t, 1.5, 15))) + 3.6 * above, lerp(15, 6.4, glide));
     look.set(0, lerp(0.6, HEART_Y, ease.inOutCubic(span(t, 2.4, 10.5))) - 0.6 * above, 0);
+
+    this.swingSeat.rotation.x = 0.05 * Math.sin(t * 1.3);
 
     // --- rose ---
     const rise = ease.inOutCubic(span(t, T.riseStart, T.riseEnd));

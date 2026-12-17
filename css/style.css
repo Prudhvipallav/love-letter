@@ -35,12 +35,12 @@ canvas { display: block; }
   font-size: clamp(44px, 11vmin, 104px); color: #fff3ec; transition: opacity 0.8s ease;
   text-shadow: 0 0 28px rgba(255, 190, 160, 0.45), 0 2px 10px rgba(40, 10, 20, 0.4);
   opacity: 0; transform: translateY(14px); filter: blur(6px);
-  transition: opacity 1.8s ease 2.6s, transform 2.2s cubic-bezier(.2,.7,.2,1) 2.6s, filter 1.8s ease 2.6s;
+  transition: opacity 1.8s ease 6.2s, transform 2.2s cubic-bezier(.2,.7,.2,1) 6.2s, filter 1.8s ease 6.2s;
 }
 .home-text p {
   margin: 0.6em 0 0; letter-spacing: 0.02em; font-family: var(--mono);
   font-size: clamp(11px, 2vmin, 15px); color: var(--dim);
-  opacity: 0; transition: opacity 1.6s ease 3.6s;
+  opacity: 0; transition: opacity 1.6s ease 7.2s;
 }
 #home.on .home-text h1 { opacity: 1; transform: none; filter: none; }
 #home.on .home-text p { opacity: 1; }

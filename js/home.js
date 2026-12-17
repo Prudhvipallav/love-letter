@@ -7,6 +7,8 @@ import { MAT, idContext } from './glyphs.js';
 
 const SWING_PERIOD = 3.8; // seconds for one full back-and-forth
 const SWING_AMP = 0.30; // radians
+const BG_PAD = 0.6; // the baked sky and lake reach past the screen, for the drone shot
+export const DRONE = 6.5; // seconds of the opening drone shot
 
 export class Home {
   constructor(card) {
@@ -51,38 +53,39 @@ export class Home {
     this.bg = this.layer((g) => {
       const sky = g.createLinearGradient(0, 0, 0, hy);
       pal.sky.forEach((c, i) => sky.addColorStop(i / (pal.sky.length - 1), c));
-      g.mat = MAT.SKY; g.fillStyle = sky; g.fillRect(0, 0, W, hy + 1);
+      const X0 = -BG_PAD * W, X1 = W * (1 + BG_PAD), Y0 = -BG_PAD * H, Y1 = H * (1 + BG_PAD);
+      g.mat = MAT.SKY; g.fillStyle = sky; g.fillRect(X0, Y0, X1 - X0, hy + 1 - Y0);
       const glow = g.createRadialGradient(this.sun.x, this.sun.y, 0, this.sun.x, this.sun.y, 60 * u);
       glow.addColorStop(0, rgba(pal.sun, 0.9));
       glow.addColorStop(0.12, rgba(pal.sun, 0.45));
       glow.addColorStop(0.45, rgba(pal.sky[3], 0.18));
       glow.addColorStop(1, rgba(pal.sky[3], 0));
-      g.fillStyle = glow; g.fillRect(0, 0, W, hy);
-      g.save(); g.beginPath(); g.rect(0, 0, W, hy); g.clip();
+      g.fillStyle = glow; g.fillRect(X0, Y0, X1 - X0, hy - Y0);
+      g.save(); g.beginPath(); g.rect(X0, Y0, X1 - X0, hy - Y0); g.clip();
       g.mat = MAT.GLINT; g.fillStyle = pal.sun; g.beginPath(); g.arc(this.sun.x, this.sun.y, this.sun.r, 0, TAU); g.fill();
       g.restore();
       // hills
       pal.hills.forEach((col, k) => {
-        g.mat = MAT.HILL; g.fillStyle = col; g.beginPath(); g.moveTo(0, hy);
+        g.mat = MAT.HILL; g.fillStyle = col; g.beginPath(); g.moveTo(X0, hy);
         const base = k ? 2.2 * u : 4.5 * u;
-        for (let x = 0; x <= W; x += 4) {
+        for (let x = X0; x <= X1; x += 4) {
           const n = Math.sin(x / (13 * u) + k * 2) * 0.6 + Math.sin(x / (5.3 * u) + k) * 0.25 + Math.sin(x / (2.1 * u)) * 0.08;
           const bowl = smooth(0, 1, Math.abs(x - this.sun.x) / (40 * u));
           g.lineTo(x, hy - base * (0.4 + 0.6 * bowl) * (0.7 + 0.5 * n));
         }
-        g.lineTo(W, hy); g.fill();
+        g.lineTo(X1, hy); g.fill();
       });
       // water
-      const wat = g.createLinearGradient(0, hy, 0, H);
+      const wat = g.createLinearGradient(0, hy, 0, Y1);
       wat.addColorStop(0, mixHex(pal.sky[3], pal.water, 0.35));
       wat.addColorStop(0.25, mixHex(pal.sky[2], pal.water, 0.6));
       wat.addColorStop(1, mixHex(pal.water, '#000000', 0.55));
-      g.mat = MAT.WATER; g.fillStyle = wat; g.fillRect(0, hy, W, H - hy);
+      g.mat = MAT.WATER; g.fillStyle = wat; g.fillRect(X0, hy, X1 - X0, Y1 - hy);
       const ref = g.createRadialGradient(this.sun.x, hy, 0, this.sun.x, hy, 45 * u);
       ref.addColorStop(0, rgba(pal.sun, 0.55)); ref.addColorStop(1, rgba(pal.sun, 0));
       g.save(); g.scale(1, 0.35); g.translate(0, hy / 0.35 - hy);
       g.fillStyle = ref; g.fillRect(0, hy - 45 * u, W, 90 * u); g.restore();
-    });
+    }, BG_PAD);
 
     this.clouds = Array.from({ length: 7 }, (_, i) => ({
       x: r() * W, y: hy * (0.12 + 0.55 * r()), w: (18 + 30 * r()) * u, h: (1.2 + 2.2 * r()) * u,
@@ -98,8 +101,9 @@ export class Home {
 
     // tree geometry, in pixels
     const tx = cx - 34 * u;
-    const base = { x: tx, y: hy + 26 * u };
-    this.shoreY = hy + 18 * u;
+    const base = { x: tx, y: hy + 17 * u };
+    this.shoreY = hy + 6 * u;
+    this.island = { c: cx - 26 * u, w: 52 * u };
     this.trunk = [base, { x: tx - 7 * u, y: hy - 8 * u }, { x: tx + 6 * u, y: hy - 26 * u }, { x: tx + 1 * u, y: hy - 48 * u }];
     this.limbStart = { x: tx + 2 * u, y: hy - 40 * u };
     this.limb = [this.limbStart, { x: tx + 20 * u, y: hy - 52 * u }, { x: cx + 6 * u, y: hy - 45 * u }, { x: cx + 32 * u, y: hy - 47 * u }];
@@ -139,13 +143,15 @@ export class Home {
 
     // grass
     this.blades = Array.from({ length: Math.round(W / u * 2.8) }, () => {
-      const x = r() * W;
-      const y = this.shoreAt(x) + r() ** 1.5 * (H - this.shoreAt(x));
+      const x = this.island.c + (r() * 2 - 1) * this.island.w * 0.97;
+      const [yb, yf] = this.islandEdges(x);
+      const y = yb + r() ** 0.8 * (yf - yb);
       return { x, y, h: (2 + 5 * r()) * u * (0.6 + (y - hy) / (H - hy)), lean: (r() - 0.5) * 2, ph: r() * TAU, c: r() };
     }).sort((a, b) => a.y - b.y);
     this.flowers = Array.from({ length: 26 }, () => {
-      const x = r() * W;
-      return { x, y: this.shoreAt(x) + r() * (H - this.shoreAt(x)) * 0.8, r: (0.4 + 0.5 * r()) * u, ph: r() * TAU, c: r() < 0.5 };
+      const x = this.island.c + (r() * 2 - 1) * this.island.w * 0.9;
+      const [yb, yf] = this.islandEdges(x);
+      return { x, y: yb + 2 * this.u + r() * (yf - yb - 2 * this.u), r: (0.4 + 0.5 * r()) * u, ph: r() * TAU, c: r() < 0.5 };
     });
     this.motes = Array.from({ length: 34 }, () => ({ x: r() * W, y: hy - r() * 60 * u, s: 0.3 + r(), ph: r() * TAU, v: 0.4 + r() }));
 
@@ -160,13 +166,14 @@ export class Home {
     this.figureId = document.createElement('canvas');
   }
 
-  layer(draw) {
+  layer(draw, pad = 0) {
     const out = {};
     for (const id of [false, true]) {
       const c = document.createElement('canvas');
-      c.width = this.canvas.width; c.height = this.canvas.height;
+      c.width = Math.round(this.canvas.width * (1 + 2 * pad)); c.height = Math.round(this.canvas.height * (1 + 2 * pad));
       const g = idContext(c.getContext('2d'), id);
       g.scale(this.dpr, this.dpr);
+      g.translate(pad * this.W, pad * this.H);
       g.mat = MAT.SKY;
       draw(g);
       out[id ? 'i' : 'c'] = c;
@@ -175,6 +182,14 @@ export class Home {
   }
 
   onLimb(t) { return bez(this.limb, t); }
+
+  // back (far) and front (near) edges of the island at x
+  islandEdges(x) {
+    const { u } = this;
+    const q = Math.max(0, 1 - ((x - this.island.c) / this.island.w) ** 2);
+    const wob = Math.sin(x / (7 * u)) * 0.8 * u + Math.sin(x / (2.9 * u)) * 0.3 * u;
+    return [this.shoreY - 4 * u * Math.sqrt(q) + wob * 0.5, this.shoreY + 1 * u + 15 * u * Math.sqrt(q) + wob];
+  }
 
   shoreAt(x) {
     const { u, cx } = this;
@@ -250,18 +265,25 @@ export class Home {
     if (id) { g.fillRect(0, 0, this.canvas.width, this.canvas.height); }
 
     // camera: a slow settle-in, then a gentle breathing drift
-    const settle = ease.outCubic(span(t, 0, 7));
-    const zoom = lerp(1.12, 1.0, settle) + 0.008 * Math.sin(t * 0.21);
-    const camX = Math.sin(t * 0.13) * 1.2 * u + p.sx * 1.5 * u;
-    const camY = lerp(-6 * u, 0, settle) + p.sy * 0.8 * u;
+    // opening drone shot: high and wide over the lake, banking left and
+    // gliding down onto the island, then a slow breathing hold
+    const fly = ease.inOutCubic(span(t, 0, DRONE));
+    const zoom = lerp(0.58, 1.0, fly) + 0.008 * Math.sin(t * 0.21);
+    const camX = lerp(34 * u, 0, ease.inOutSine(span(t, 0, DRONE * 0.9))) + Math.sin(t * 0.13) * 1.2 * u + p.sx * 1.5 * u;
+    const camY = lerp(26 * u, 0, fly) + p.sy * 0.8 * u;
+    const bank = -0.05 * Math.sin(Math.PI * fly);
 
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cb = Math.cos(bank), sb = Math.sin(bank);
     const depthCam = (k) => {
-      g.setTransform(dpr * zoom, 0, 0, dpr * zoom, dpr * (W / 2 * (1 - zoom) - camX * k), dpr * (hy * (1 - zoom) - camY * k));
+      const z = lerp(1, zoom, 0.6 + 0.4 * Math.min(1, k)); // far layers grow less: parallax in depth
+      const tx = W / 2 - camX * k, ty = hy - camY * k;
+      g.setTransform(dpr * z * cb, dpr * z * sb, -dpr * z * sb, dpr * z * cb,
+        dpr * (tx - (W / 2) * z * cb + hy * z * sb), dpr * (ty - (W / 2) * z * sb - hy * z * cb));
     };
 
     depthCam(0.25);
-    g.drawImage(id ? this.bg.i : this.bg.c, -2 * u, -2 * u, W + 4 * u, H + 4 * u);
+    g.drawImage(id ? this.bg.i : this.bg.c, -BG_PAD * W, -BG_PAD * H, W * (1 + 2 * BG_PAD), H * (1 + 2 * BG_PAD));
     g.mat = MAT.SKY;
     // clouds
     for (const c of this.clouds) {
@@ -293,7 +315,7 @@ export class Home {
     g.lineCap = 'round';
     g.mat = MAT.WATER;
     for (const r of this.ripples) {
-      const y = hy + 1.2 * u + r.d ** 1.8 * (this.shoreY - hy);
+      const y = hy + 1.2 * u + r.d ** 1.8 * (H - hy);
       const a = 0.08 + 0.12 * Math.sin(t * 0.8 + r.p) ** 2;
       g.strokeStyle = rgba(pal.sky[3], a);
       g.lineWidth = (0.15 + 0.35 * r.d) * u;
@@ -303,7 +325,7 @@ export class Home {
     // sun path glitter
     g.mat = MAT.GLINT;
     for (const s of this.glints) {
-      const y = hy + 0.8 * u + s.d * (this.shoreY - hy - u);
+      const y = hy + 0.8 * u + s.d * (H - hy - u);
       const tw = Math.max(0, Math.sin(t * s.s + s.p));
       if (tw < 0.25) continue;
       g.strokeStyle = rgba(pal.sun, tw * (0.95 - 0.5 * s.d));
@@ -523,20 +545,34 @@ export class Home {
 
   drawShore(g, t) {
     const { W, H, u, pal } = this;
-    const ground = g.createLinearGradient(0, this.shoreY, 0, H);
-    ground.addColorStop(0, '#4a6a2a'); ground.addColorStop(0.4, '#2c4a1e'); ground.addColorStop(1, '#16260f');
+    const { c, w } = this.island;
+    const xs = [];
+    for (let x = c - w; x <= c + w; x += 2) xs.push(x);
+    // reflection of the island in the lake
+    g.mat = MAT.WATER;
+    g.fillStyle = rgba('#0c1a10', 0.55);
+    g.beginPath();
+    xs.forEach((x) => g.lineTo(x, this.islandEdges(x)[1]));
+    xs.slice().reverse().forEach((x) => g.lineTo(x, this.islandEdges(x)[1] + 5 * u * Math.sqrt(Math.max(0, 1 - ((x - c) / w) ** 2))));
+    g.fill();
+    // the island: grassy top, a darker muddy bank at the front
+    const ground = g.createLinearGradient(0, this.shoreY - 4 * u, 0, this.shoreY + 16 * u);
+    ground.addColorStop(0, '#5c7a30'); ground.addColorStop(0.6, '#3a5a22'); ground.addColorStop(1, '#22361a');
     g.mat = MAT.LAND;
     g.fillStyle = ground;
-    g.beginPath(); g.moveTo(-10 * u, H + 10 * u);
-    for (let x = -10 * u; x <= W + 10 * u; x += 3) g.lineTo(x, this.shoreAt(x));
-    g.lineTo(W + 10 * u, H + 10 * u); g.fill();
-    g.strokeStyle = rgba(pal.sky[3], 0.35); g.lineWidth = 0.3 * u;
     g.beginPath();
-    for (let x = -10 * u; x <= W + 10 * u; x += 3) g.lineTo(x, this.shoreAt(x) + 0.2 * u);
+    xs.forEach((x) => g.lineTo(x, this.islandEdges(x)[0]));
+    xs.slice().reverse().forEach((x) => g.lineTo(x, this.islandEdges(x)[1]));
+    g.fill();
+    g.mat = MAT.BARK;
+    g.strokeStyle = '#5a4632'; g.lineWidth = 1.2 * u;
+    g.beginPath();
+    xs.forEach((x) => g.lineTo(x, this.islandEdges(x)[1] - 0.4 * u));
     g.stroke();
+    g.mat = MAT.LAND;
     g.lineCap = 'round';
     for (const b of this.blades) {
-      const k = (b.y - this.shoreY) / (H - this.shoreY);
+      const k = clamp((b.y - this.shoreY + 4 * u) / (20 * u));
       const sway = Math.sin(t * 1.4 + b.ph + b.x * 0.01) * 0.8 * u + b.lean * u;
       g.strokeStyle = mixHex('#2a5a1e', '#a6c04a', 0.2 + 0.6 * b.c * (1 - k * 0.6));
       g.lineWidth = (0.25 + 0.35 * k) * u;
@@ -569,8 +605,8 @@ export class Home {
     const k = Math.min(u, W / 70);
     const size = 40 * k;
     const sides = [
-      { s: -1, start: 0.9, rest: { x: W * 0.13, y: H - 13 * k }, rot: 0.32 },
-      { s: 1, start: 1.15, rest: { x: W * 0.87, y: H - 13 * k }, rot: -0.32 },
+      { s: -1, start: DRONE - 0.4, rest: { x: W * 0.13, y: H - 13 * k }, rot: 0.32 },
+      { s: 1, start: DRONE - 0.15, rest: { x: W * 0.87, y: H - 13 * k }, rot: -0.32 },
     ];
     sides.forEach((side, i) => {
       const p = span(t, side.start, side.start + 1.7);
