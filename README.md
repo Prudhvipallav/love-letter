@@ -16,19 +16,11 @@ Every scene is drawn in code characters: the willow is written in `leaf(){}`, th
 
 - `/` (`index.html`): every template with a short preview clip, filtered by partner or friend.
 - `/create?t=<template>` (`create.html`): names, genders and the message, then **Create link**.
-- `/l/<id>`: the short link the recipient opens. It plays `play.html` with the card from the link store.
-- `/links` (`links.html`): the links made in this browser, with how often each was opened, when, on what kind of device and from which country, and whether it was watched to the end.
-- `/play#<card>`: the same player with the whole card in the `#hash`. Used for previews, and as the fallback link when the link store is not set up.
+- `/play#<card>` (`play.html`): the player the recipient opens.
 
-## Link store and tracking
+## Links
 
-`functions/` holds Cloudflare Pages Functions backed by one Workers KV namespace bound as `LINKS`:
-
-- `POST /api/links` stores a card and returns a short id and a secret key. The key stays in the sender's browser (localStorage) and is what lets them see stats or delete the link.
-- `GET /api/card/:id` returns the card and counts an open (not when the sender's key is sent, and not for a replay in the same visit). `POST` marks the end as reached, `DELETE` with the key removes the link.
-- `POST /api/stats` returns counts for the links whose keys are sent.
-
-Without the `LINKS` binding the site still works: Create link falls back to a full `/play#...` link that is not tracked.
+The whole card (template, names, genders, message) travels inside the link's `#hash`. Nothing is stored on a server, and browsers never send the `#hash` part to one. The card is compressed (deflate) and scrambled with a salted keystream before base64url, so names and message are not readable in the link and two links for the same names look different. This hides them from a glance; it is not encryption, since the page has to read it back. Older plain base64 links still open.
 
 Preview clips in `assets/previews/` are recorded from the player itself, frame by frame, with `window.__love.step()`.
 
@@ -43,7 +35,7 @@ Preview clips in `assets/previews/` are recorded from the player itself, frame b
 ## Run locally
 
 ```
-npx wrangler pages dev . --kv LINKS
+npx wrangler pages dev .
 # open http://localhost:8788
 ```
 
@@ -51,4 +43,6 @@ npx wrangler pages dev . --kv LINKS
 
 Connect this repository in Cloudflare Pages with no build command and `/` as the output directory.
 
-For tracking: in the Cloudflare dashboard create a KV namespace (Storage & databases, KV, Create), then in the Pages project open Settings, Bindings, Add, KV namespace, name it `LINKS` and pick that namespace. Redeploy once.
+## Credits
+
+The scene ideas and the code-character look come from pygame sketches by [Halil Colak](https://halilcolak.vercel.app/): a willow with a swing over a lake, a diamond ring, a lily and rose bouquet, a lotus on a moonlit lake, and a heart written in "I love you". This site rebuilds those ideas for the web; the sketches themselves are his work.

@@ -99,22 +99,66 @@ export function fill(text, data) {
     .replaceAll('{from}', data.from || 'me');
 }
 
-// The whole card lives in the link's #hash, so no server or database is needed
-// and the message never reaches server logs.
-export function encodeCard(card) {
-  const bytes = new TextEncoder().encode(JSON.stringify(card));
+// The whole card lives in the link's #hash, so nothing is stored anywhere and the
+// words never reach a server (browsers do not send the #hash part).
+// It is compressed and scrambled so names and message are not readable in the link.
+// This hides them from a glance, it is not encryption: the page itself can read it back.
+
+const SEED = 0x6c6f7665; // "love"
+function keystream(salt, n) {
+  let x = (SEED ^ (salt * 0x9e3779b1)) >>> 0 || 1;
+  const out = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0;
+    out[i] = x & 255;
+  }
+  return out;
+}
+
+async function pipe(bytes, stream) {
+  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+}
+
+const toB64url = (bytes) => {
   let bin = '';
   bytes.forEach((b) => { bin += String.fromCharCode(b); });
   return btoa(bin).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+};
+const fromB64url = (text) => {
+  const s = text.replaceAll('-', '+').replaceAll('_', '/');
+  return Uint8Array.from(atob(s + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+};
+
+// card object -> short unreadable text for the #hash
+export async function encodeCard(card) {
+  let body = new TextEncoder().encode(JSON.stringify(card));
+  let flags = 0;
+  if (typeof CompressionStream === 'function') {
+    body = await pipe(body, new CompressionStream('deflate-raw'));
+    flags = 1;
+  }
+  const salt = crypto.getRandomValues(new Uint8Array(1))[0];
+  const plain = new Uint8Array(body.length + 1);
+  plain[0] = flags;
+  plain.set(body, 1);
+  const ks = keystream(salt, plain.length);
+  const out = new Uint8Array(plain.length + 1);
+  out[0] = salt;
+  for (let i = 0; i < plain.length; i++) out[i + 1] = plain[i] ^ ks[i];
+  return 'x' + toB64url(out);
 }
 
-export function decodeCard(hash) {
+export async function decodeCard(hash) {
   try {
-    const s = hash.replace(/^#/, '').replaceAll('-', '+').replaceAll('_', '/');
-    if (!s) return null;
-    const bin = atob(s + '==='.slice((s.length + 3) % 4));
-    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-    return JSON.parse(new TextDecoder().decode(bytes));
+    const text = hash.replace(/^#/, '');
+    if (!text) return null;
+    if (text[0] !== 'x') return JSON.parse(new TextDecoder().decode(fromB64url(text))); // older plain links
+    const data = fromB64url(text.slice(1));
+    const ks = keystream(data[0], data.length - 1);
+    const plain = data.slice(1).map((b, i) => b ^ ks[i]);
+    let body = plain.slice(1);
+    if (plain[0] & 1) body = await pipe(body, new DecompressionStream('deflate-raw'));
+    return JSON.parse(new TextDecoder().decode(body));
   } catch {
     return null;
   }
